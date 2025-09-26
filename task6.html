@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub API Sample</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f8f8f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      width: 600px;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      margin-right: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      background: #28a745;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #218838;
+    }
+    .user-info {
+      margin-top: 20px;
+    }
+    .user-info img {
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+    }
+    .repos {
+      margin-top: 15px;
+    }
+    .repo {
+      display: inline-block;
+      background: #e67e22;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 4px;
+      margin: 5px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .repo:hover {
+      background: #cf711f;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>API Sample</h2>
+    <form id="github-form">
+      <input type="text" id="username" placeholder="Github username..." required>
+      <button type="submit">Pull User Data</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById("github-form").addEventListener("submit", function(e) {
+      e.preventDefault(); // prevent form submit
+      const username = document.getElementById("username").value.trim();
+      if (!username) return;
+
+      fetch(`https://api.github.com/users/${username}`)
+        .then(res => res.json())
+        .then(user => {
+          if (user.message === "Not Found") {
+            document.getElementById("result").innerHTML = "<p>User not found</p>";
+            return;
+          }
+          return fetch(user.repos_url)
+            .then(res => res.json())
+            .then(repos => {
+              let output = `
+                <div class="user-info">
+                  <h3>${user.name || "No Name"} (@${user.login})</h3>
+                  <img src="${user.avatar_url}" alt="avatar">
+                  <p>Followers: ${user.followers} - Following: ${user.following}</p>
+                  <p>Repos: ${user.public_repos}</p>
+                  <h4>Repos List:</h4>
+                  <div class="repos">
+              `;
+              repos.forEach(repo => {
+                output += `<a href="${repo.html_url}" target="_blank" class="repo">${repo.name}</a>`;
+              });
+              output += "</div></div>";
+              document.getElementById("result").innerHTML = output;
+            });
+        })
+        .catch(err => console.error(err));
+    });
+  </script>
+</body>
+</html>
